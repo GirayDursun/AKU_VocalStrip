@@ -1,0 +1,27 @@
+name: Build Windows VST3 & EXE Installer
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configure CMake
+        run: cmake -B build -A x64
+
+      - name: Build VST3 (Release)
+        run: cmake --build build --config Release --target AKU_VocalStrip_VST3
+
+      - name: Create EXE Installer (Inno Setup)
+        run: iscc installer.iss
+
+      - name: Upload Windows EXE
+        uses: actions/upload-artifact@v4
+        with:
+          name: AKU_Vocal_Strip_v5_Win_Setup
+          path: Output/AKU_Vocal_Strip_v5_Win_Setup.exe
